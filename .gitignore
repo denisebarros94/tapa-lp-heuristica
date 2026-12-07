@@ -11,3 +11,8 @@ results/*.jsonl
 
 # dataset do frontend baixado localmente (833 tabuleiros)
 .data/
+
+# artefatos de render/exportação dos slides (não versionar)
+_slides/render/
+_slides/imgs/
+_slides/*.pptx
