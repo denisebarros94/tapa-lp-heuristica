@@ -32,15 +32,21 @@ tapa-lp-heuristica/
 │       ├── lp_model.py             # relaxação linear (PuLP/CBC, fallback)
 │       ├── highs_backend.py        # relaxação persistente (highspy, opcional)
 │       ├── solver_lp.py            # busca com PL integrada
+│       ├── propagation_ac3.py      # adaptador do motor AC-3 (padrão)
+│       ├── motor_juan/             # motor AC-3 de Juan R. B. de F. Silva (vendorizado)
+│       │   ├── tapa_ac3.py         # AC-3 nas pistas (cópia byte a byte)
+│       │   └── tapa_motor.py       # AC-3 + 2x2 + conectividade (Tarjan)
 │       ├── io_puzzles.py           # leitura/escrita de tabuleiros .txt
 │       ├── uniqueness.py           # contagem de soluções
 │       ├── instrumented.py         # motor determinístico com progresso
 │       ├── jobs.py  runs.py        # API web: jobs e histórico
 │       ├── server.py               # frontend + API na mesma porta
 │       └── cli.py                  # comandos solve, bench e check
+├── compare_motores.py              # comparativo AC-3 vs. motor clássico
 └── tests/
     ├── test_api.py                 # teste original da API
-    └── test_lp.py                  # correção das deduções da PL
+    ├── test_lp.py                  # correção das deduções da PL
+    └── test_motor_juan.py          # tabelas idênticas + solidez do AC-3
 ```
 
 ## Instalação
@@ -280,6 +286,60 @@ pytest -q
 - `.` — célula sem pista
 - `1,2` — pista com dois grupos (1 preta isolada + 2 pretas juntas)
 - `?` — curinga (tamanho de bloco desconhecido)
+
+## Motor de propagação (AC-3)
+
+A busca com PL não traz um motor de regras embutido: ela recebe um **propagador**
+por configuração, `LPConfig.propagator`.
+
+| valor | motor | observação |
+|---|---|---|
+| `"ac3"` (**padrão**) | AC-3 + 2×2 + conectividade (Tarjan) | domínios de pista em cache, fila de revisões, conectividade O(N) |
+| `"classico"` | `propagation.propagate` do projeto original | mantido como referência; não aparece no CLI nem na API |
+
+```python
+from tapa_lp import LPConfig, solve_with_lp
+
+solve_with_lp(puzzle, LPConfig())                        # AC-3 (padrão)
+solve_with_lp(puzzle, LPConfig(propagator="classico"))    # motor original
+```
+
+### Origem e atribuição
+
+O motor AC-3 é de **Juan Ramón Belchior de França Silva** (CT-208, Matemática
+Computacional, ITA, 2026) e está vendorizado em `src/tapa_lp/motor_juan/` como
+**cópia byte a byte** do original (`tapa_ac3.py`, `tapa_motor.py` — md5
+preservado e verificado em `tests/test_motor_juan.py`). O `__init__` do pacote
+resolve o import absoluto `from tapa_ac3 import ...` do autor sem alterar os
+arquivos dele; toda a adaptação vive em `propagation_ac3.py`.
+
+### Por que é seguro trocar de motor
+
+1. **Mesma tabela de padrões.** O anel é lido na mesma ordem e
+   `padroes_validos` coincide com `patterns_for_clue` em todas as pistas
+   plausíveis (teste parametrizado, 770 pistas). Se divergissem, a PL e a
+   propagação poderiam se contradizer.
+2. **Deduções absolutas.** Toda célula que o motor decide tem aquela cor em
+   **todas** as soluções que estendem o tabuleiro. O teste de solidez confere
+   isso contra as soluções reais (`count_solutions`) em todos os exemplos.
+3. **Interface idêntica.** O adaptador muta o `Board`, devolve
+   `PropagationReport` e levanta `Contradiction` — exatamente como o motor
+   clássico. A busca em `solver_lp.py` não sabe qual dos dois está rodando.
+
+### Medição (4 exemplos, 3 heurísticas, orçamento de 60 s)
+
+```
+python3 compare_motores.py
+```
+
+| motor | ok | tempo total | nós | solves de PL |
+|---|---|---|---|---|
+| AC-3 (padrão) | 12/12 | 7,60 s | 236 | 1641 |
+| clássico | 12/12 | 9,46 s | 660 | 1903 |
+
+O AC-3 vence nos dois eixos: deduz mais no nó raiz (o clássico não marca como
+branca a célula que não alcança nenhuma preta), então a busca abre menos
+ramificações e gasta menos PL. Detalhes em `results/comparacao_motores.json`.
 
 ## Como a heurística funciona
 

@@ -1,0 +1,254 @@
+[
+  {
+    "tabuleiro": "10x10_01.txt",
+    "heuristica": "first",
+    "ac3": {
+      "ok": true,
+      "segundos": 1.475950090999504,
+      "nos": 30,
+      "bt": 2,
+      "pl": 283,
+      "ded": 60
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 1.8455764390000695,
+      "nos": 280,
+      "bt": 252,
+      "pl": 295,
+      "ded": 177
+    },
+    "ganho_tempo": 0.2
+  },
+  {
+    "tabuleiro": "10x10_01.txt",
+    "heuristica": "frac",
+    "ac3": {
+      "ok": true,
+      "segundos": 1.6937448319995383,
+      "nos": 34,
+      "bt": 2,
+      "pl": 322,
+      "ded": 56
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 2.118220083999404,
+      "nos": 84,
+      "bt": 52,
+      "pl": 359,
+      "ded": 79
+    },
+    "ganho_tempo": 0.2
+  },
+  {
+    "tabuleiro": "10x10_01.txt",
+    "heuristica": "patterns",
+    "ac3": {
+      "ok": true,
+      "segundos": 1.6903676390002147,
+      "nos": 27,
+      "bt": 0,
+      "pl": 317,
+      "ded": 61
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 1.9210887100007312,
+      "nos": 32,
+      "bt": 3,
+      "pl": 332,
+      "ded": 59
+    },
+    "ganho_tempo": 0.12
+  },
+  {
+    "tabuleiro": "4x4_fixture.txt",
+    "heuristica": "first",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.005959389000054216,
+      "nos": 1,
+      "bt": 0,
+      "pl": 1,
+      "ded": 10
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.00432196100064175,
+      "nos": 1,
+      "bt": 0,
+      "pl": 1,
+      "ded": 10
+    },
+    "ganho_tempo": -0.379
+  },
+  {
+    "tabuleiro": "4x4_fixture.txt",
+    "heuristica": "frac",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.0046781600003669155,
+      "nos": 1,
+      "bt": 0,
+      "pl": 1,
+      "ded": 10
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.00428811100027815,
+      "nos": 1,
+      "bt": 0,
+      "pl": 1,
+      "ded": 10
+    },
+    "ganho_tempo": -0.091
+  },
+  {
+    "tabuleiro": "4x4_fixture.txt",
+    "heuristica": "patterns",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.0043647129996315925,
+      "nos": 1,
+      "bt": 0,
+      "pl": 1,
+      "ded": 10
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.004229082000165363,
+      "nos": 1,
+      "bt": 0,
+      "pl": 1,
+      "ded": 10
+    },
+    "ganho_tempo": -0.032
+  },
+  {
+    "tabuleiro": "6x6_01.txt",
+    "heuristica": "first",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.7701328029997967,
+      "nos": 40,
+      "bt": 27,
+      "pl": 207,
+      "ded": 34
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 1.2344412989996272,
+      "nos": 128,
+      "bt": 113,
+      "pl": 334,
+      "ded": 75
+    },
+    "ganho_tempo": 0.376
+  },
+  {
+    "tabuleiro": "6x6_01.txt",
+    "heuristica": "frac",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.7553312089994506,
+      "nos": 62,
+      "bt": 49,
+      "pl": 201,
+      "ded": 30
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.7486129779999828,
+      "nos": 64,
+      "bt": 49,
+      "pl": 203,
+      "ded": 28
+    },
+    "ganho_tempo": -0.009
+  },
+  {
+    "tabuleiro": "6x6_01.txt",
+    "heuristica": "patterns",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.758604471999206,
+      "nos": 19,
+      "bt": 13,
+      "pl": 214,
+      "ded": 29
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.8274069480003163,
+      "nos": 45,
+      "bt": 34,
+      "pl": 228,
+      "ded": 27
+    },
+    "ganho_tempo": 0.083
+  },
+  {
+    "tabuleiro": "8x8_01.txt",
+    "heuristica": "first",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.14946078400043916,
+      "nos": 9,
+      "bt": 0,
+      "pl": 32,
+      "ded": 45
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.25066522599991004,
+      "nos": 10,
+      "bt": 0,
+      "pl": 51,
+      "ded": 44
+    },
+    "ganho_tempo": 0.404
+  },
+  {
+    "tabuleiro": "8x8_01.txt",
+    "heuristica": "frac",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.15607380099936563,
+      "nos": 6,
+      "bt": 0,
+      "pl": 33,
+      "ded": 48
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.2647231669998291,
+      "nos": 7,
+      "bt": 0,
+      "pl": 53,
+      "ded": 47
+    },
+    "ganho_tempo": 0.41
+  },
+  {
+    "tabuleiro": "8x8_01.txt",
+    "heuristica": "patterns",
+    "ac3": {
+      "ok": true,
+      "segundos": 0.1363762390001284,
+      "nos": 6,
+      "bt": 0,
+      "pl": 29,
+      "ded": 48
+    },
+    "classico": {
+      "ok": true,
+      "segundos": 0.23320951000005152,
+      "nos": 7,
+      "bt": 0,
+      "pl": 45,
+      "ded": 47
+    },
+    "ganho_tempo": 0.415
+  }
+]

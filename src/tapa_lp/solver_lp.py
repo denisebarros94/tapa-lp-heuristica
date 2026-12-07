@@ -21,15 +21,17 @@ from typing import Literal
 
 from tapa_solver_deterministico.model import BLACK, UNKNOWN, WHITE, Board, Puzzle
 from tapa_solver_deterministico.patterns import compatible_patterns
-from tapa_solver_deterministico.propagation import Contradiction, propagate
+from tapa_solver_deterministico.propagation import Contradiction, PropagationReport, propagate
 from tapa_solver_deterministico.verifier import verify
 
 from .highs_backend import HIGHS_AVAILABLE, HighsRelaxation
 from .lp_model import FEASIBLE, TapaRelaxation
+from .propagation_ac3 import propagate_ac3
 
 Branch = Literal["first", "most_fractional", "fewest_patterns"]
 ValueOrder = Literal["black_first", "lp_guided"]
 Backend = Literal["auto", "highs", "pulp"]
+Propagator = Literal["ac3", "classico"]
 
 
 @dataclass(slots=True)
@@ -40,6 +42,14 @@ class LPConfig:
     probe_depth: int | None = 2         # até que profundidade usar PL (None = todas)
     lp_time_limit: float = 5.0          # segundos por resolução de PL
     max_probes_per_node: int | None = None
+    # --- motor de propagação (independe da PL; o mesmo em todos os nós) ------
+    # "ac3": motor AC-3 + 2x2 + conectividade (Tarjan) de Juan Ramón Belchior
+    #        de França Silva — PADRÃO. Domínios de pista em cache, fila de
+    #        revisões e conectividade O(N): deduz pelo menos tanto quanto o
+    #        clássico, com menos trabalho por nó.
+    # "classico": `tapa_solver_deterministico.propagation.propagate`, o motor
+    #        original do projeto (mantido para comparação e como referência).
+    propagator: Propagator = "ac3"
     # --- otimizações: os padrões abaixo são a configuração MEDIDA mais rápida
     # (ver README, seção "Otimizações"). Nenhuma delas afeta a correção: as
     # deduções continuam vindo só de inviabilidade da PL, e a conectividade
@@ -142,6 +152,16 @@ def solve_with_lp(
                 if puzzle.in_bounds(r0 + dr, c0 + dc):
                     near_clue.add(puzzle.index(r0 + dr, c0 + dc))
 
+    # Motor de propagação escolhido na configuração. Ambos têm a mesma
+    # interface (muta o Board e devolve PropagationReport) e levantam
+    # Contradiction quando o nó morre; só o custo por nó e a força mudam.
+    if cfg.propagator == "classico":
+        def propagar(board: Board) -> PropagationReport:
+            return propagate(board)
+    else:
+        def propagar(board: Board) -> PropagationReport:
+            return propagate_ac3(board)
+
     def emit() -> None:
         if progress is not None:
             progress({
@@ -193,7 +213,7 @@ def solve_with_lp(
                     stats.lp_deductions_black += 1
                 else:
                     stats.lp_deductions_white += 1
-            report = propagate(board)  # a nova fixação pode destravar regras locais
+            report = propagar(board)  # a nova fixação pode destravar regras locais
             stats.propagated_assignments += report.assignments
             stats.propagation_rounds += report.iterations
             stats.by_rule.update(report.by_rule)
@@ -231,7 +251,7 @@ def solve_with_lp(
         stats.max_depth = max(stats.max_depth, depth)
         emit()
         try:
-            report = propagate(board)
+            report = propagar(board)
             stats.propagated_assignments += report.assignments
             stats.propagation_rounds += report.iterations
             stats.by_rule.update(report.by_rule)
