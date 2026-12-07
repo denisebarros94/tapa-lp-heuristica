@@ -8,3 +8,6 @@ results/*.jsonl
 *.xlsx
 *.pdf
 
+
+# dataset do frontend baixado localmente (833 tabuleiros)
+.data/
