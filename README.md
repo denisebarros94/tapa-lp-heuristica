@@ -152,7 +152,21 @@ Reproduz a comparação dos 4 métodos em todos os tabuleiros do dataset
 Pencil Puzzle Bench (653, já decodificados em `assets/boards.json` do frontend)
 mais os 180 do GridPuzzle (com gabarito) — **3.332 execuções**.
 
-### 1. Tenha as duas pastas lado a lado
+### 1. Baixe os tabuleiros e deixe as pastas lado a lado
+
+```bash
+python scripts/baixar_dataset.py            # cria ./Tapa-Puzzle-Frontend/assets/
+```
+
+O script usa só a biblioteca padrão (`urllib`), então funciona igual em
+Windows, macOS e Linux. Ele baixa `boards.json` (653) e
+`boards-gridpuzzle.json` (180) e confere as contagens.
+
+> **Windows:** não use `curl -LO`. No PowerShell, `curl` é um alias de
+> `Invoke-WebRequest`, que não aceita as opções `-L`/`-O` e falha com
+> `NamedParameterNotFound`. Se preferir baixar na mão, use `curl.exe -LO <url>`.
+
+Layout resultante:
 
 ```
 pasta/
@@ -160,27 +174,39 @@ pasta/
 └── tapa-lp-heuristica/     # roda o benchmark
 ```
 
-Se o front estiver em outro lugar:
-`$env:TAPA_FRONTEND_DIR="C:\caminho\Tapa-Puzzle-Frontend"` (Windows) ou
-`export TAPA_FRONTEND_DIR=/caminho/Tapa-Puzzle-Frontend`.
+Se o front estiver em outro lugar, aponte com a variável de ambiente:
+
+```bash
+export TAPA_FRONTEND_DIR=/caminho/Tapa-Puzzle-Frontend     # macOS / Linux
+```
+
+```powershell
+$env:TAPA_FRONTEND_DIR="C:\caminho\Tapa-Puzzle-Frontend"    # Windows PowerShell
+```
 
 ### 2. Teste rápido primeiro (2 tabuleiros, ~10 s)
 
 ```bash
-.venv/bin/python bench_full.py --limit 2 --timeout 5 --out /tmp/teste.jsonl
-.venv/bin/python build_report.py /tmp/teste.jsonl
+python bench_full.py --limit 2 --timeout 5 --out /tmp/teste.jsonl
+python build_report.py /tmp/teste.jsonl
 ```
+
+> Em Windows, use `.venv\Scripts\python` no lugar de `.venv/bin/python`, e
+> `%TEMP%\teste.jsonl` no lugar de `/tmp/teste.jsonl`.
 
 ### 3. Rodada completa
 
 ```bash
-.venv/bin/python bench_full.py --timeout 3 --node-limit 20000 --workers 4
-.venv/bin/python build_report.py
+python bench_full.py --timeout 3 --node-limit 20000 --workers 4
+python build_report.py
 ```
 
 Tempo medido: **~45 min** com 2 núcleos e orçamento de 3 s por execução. Com o
 backend highspy e 4 workers, o mesmo conjunto fica bem mais rápido; o número
 exato depende de quantos tabuleiros cabem no orçamento de 3 s.
+
+`--workers` deve ser o nº de núcleos físicos (`nproc` no Linux,
+`sysctl -n hw.ncpu` no macOS, `$env:NUMBER_OF_PROCESSORS` no Windows).
 
 | Opção | Para quê |
 |---|---|
